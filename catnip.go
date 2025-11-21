@@ -173,6 +173,12 @@ func (c *Client) getAnchorToken(ctx context.Context, resource *v1.ObjectReferenc
 	anchorID, err := c.findAnchor(ctx, resource, perm, &v1.Consistency{
 		Requirement: &v1.Consistency_MinimizeLatency{MinimizeLatency: true},
 	})
+	// Fallback: If not found, retry with Fully Consistent
+	if err == nil && anchorID == "" {
+		anchorID, err = c.findAnchor(ctx, resource, perm, &v1.Consistency{
+			Requirement: &v1.Consistency_FullyConsistent{FullyConsistent: true},
+		})
+	}
 	if err != nil || anchorID == "" {
 		return "", err
 	}
